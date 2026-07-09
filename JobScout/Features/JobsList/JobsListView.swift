@@ -7,8 +7,8 @@ struct JobsListView: View {
         VStack {
             HStack {
                 Picker("Filter", selection: $store.filter.sending(\.setFilter)) {
-                    Text("New").tag(JobsListFeature.State.Filter.new); Text("Applied").tag(JobsListFeature.State.Filter.applied)
-                    Text("Skipped").tag(JobsListFeature.State.Filter.skipped); Text("All").tag(JobsListFeature.State.Filter.all)
+                    Text("New").tag(JobsListFeature.Filter.new); Text("Applied").tag(JobsListFeature.Filter.applied)
+                    Text("Skipped").tag(JobsListFeature.Filter.skipped); Text("All").tag(JobsListFeature.Filter.all)
                 }
                 .pickerStyle(.segmented)
                 Spacer()

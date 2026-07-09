@@ -10,19 +10,25 @@ struct JobsListFeature {
         @Shared(.lastPolled) var lastPolled: Date?
         var filter: Filter = .new
         var sort: Sort = .score
-        enum Filter: Equatable { case new, applied, skipped, all }
-        enum Sort: Equatable { case score, skills, date }
         var visible: [Job] {
-            let f = jobs.filter { j in
-                switch filter { case .all: return true; case .new: return j.status == .new
-                    case .applied: return j.status == .applied; case .skipped: return j.status == .skipped } }
+            let filtered = jobs.filter { job in
+                switch filter {
+                case .all: return true
+                case .new: return job.status == .new
+                case .applied: return job.status == .applied
+                case .skipped: return job.status == .skipped
+                }
+            }
             switch sort {
-            case .score: return f.sorted { $0.score > $1.score }
-            case .skills: return f.sorted { $0.matched.count > $1.matched.count }
-            case .date: return f.sorted { $0.firstSeen > $1.firstSeen } }
+            case .score: return filtered.sorted { $0.score > $1.score }
+            case .skills: return filtered.sorted { $0.matched.count > $1.matched.count }
+            case .date: return filtered.sorted { $0.firstSeen > $1.firstSeen }
+            }
         }
     }
-    enum Action { case setFilter(State.Filter), setSort(State.Sort), open(Job)
+    enum Filter: Equatable { case new, applied, skipped, all }
+    enum Sort: Equatable { case score, skills, date }
+    enum Action { case setFilter(Filter), setSort(Sort), open(Job)
                   case markApplied(Job.ID), skip(Job.ID), reopen(Job.ID) }
     @Dependency(\.date.now) var now
 

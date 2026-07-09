@@ -2,8 +2,17 @@ import Foundation
 import UserNotifications
 import ComposableArchitecture
 
-func notificationContent(for j: Job) -> (title: String, body: String, url: String) {
-    ("\(j.score)% — \(j.company)", "\(j.title) · \(j.locFlags.joined(separator: ","))", j.url)
+struct NotificationContent: Equatable {
+    let title: String
+    let body: String
+    let url: String
+}
+
+func notificationContent(for j: Job) -> NotificationContent {
+    NotificationContent(
+        title: "\(j.score)% — \(j.company)",
+        body: "\(j.title) · \(j.locFlags.joined(separator: ","))",
+        url: j.url)
 }
 
 struct NotificationClient {

@@ -22,33 +22,42 @@ func parseISODate(_ s: String?) -> Date? {
     return isoFull.date(from: s) ?? isoPlain.date(from: s)
 }
 
+private struct GreenhouseLocation: Decodable { let name: String? }
+private struct GreenhouseJob: Decodable {
+    let id: Int; let title: String; let absolute_url: String
+    let location: GreenhouseLocation?; let content: String?; let updated_at: String?
+}
+private struct GreenhouseFeed: Decodable { let jobs: [GreenhouseJob] }
+
+private struct LeverCategories: Decodable { let location: String? }
+private struct LeverPosting: Decodable {
+    let id: String; let text: String; let hostedUrl: String
+    let categories: LeverCategories?; let descriptionPlain: String?; let createdAt: Double?
+}
+
+private struct AshbyJob: Decodable {
+    let id: String?; let title: String; let jobUrl: String?; let location: String?
+    let descriptionPlain: String?; let publishedAt: String?; let updatedAt: String?
+}
+private struct AshbyFeed: Decodable { let jobs: [AshbyJob] }
+
 func parseGreenhouse(_ data: Data, company: String, slug: String) throws -> [RawJob] {
-    struct Root: Decodable { let jobs: [J]; struct J: Decodable {
-        let id: Int; let title: String; let absolute_url: String; let location: Loc?; let content: String?
-        let updated_at: String?
-        struct Loc: Decodable { let name: String? } } }
-    let r = try JSONDecoder().decode(Root.self, from: data)
-    return r.jobs.map { RawJob(jobid: String($0.id), title: $0.title, url: $0.absolute_url,
+    let feed = try JSONDecoder().decode(GreenhouseFeed.self, from: data)
+    return feed.jobs.map { RawJob(jobid: String($0.id), title: $0.title, url: $0.absolute_url,
         location: $0.location?.name ?? "", text: stripHTML($0.content ?? ""), company: company, ats: .greenhouse,
         postedAt: parseISODate($0.updated_at)) }
 }
 
 func parseLever(_ data: Data, company: String, slug: String) throws -> [RawJob] {
-    struct P: Decodable { let id: String; let text: String; let hostedUrl: String
-        let categories: Cat?; let descriptionPlain: String?; let createdAt: Double?
-        struct Cat: Decodable { let location: String? } }
-    let ps = try JSONDecoder().decode([P].self, from: data)
-    return ps.map { RawJob(jobid: $0.id, title: $0.text, url: $0.hostedUrl,
+    let postings = try JSONDecoder().decode([LeverPosting].self, from: data)
+    return postings.map { RawJob(jobid: $0.id, title: $0.text, url: $0.hostedUrl,
         location: $0.categories?.location ?? "", text: $0.descriptionPlain ?? "", company: company, ats: .lever,
         postedAt: $0.createdAt.map { Date(timeIntervalSince1970: $0 / 1000) }) }
 }
 
 func parseAshby(_ data: Data, company: String, slug: String) throws -> [RawJob] {
-    struct Root: Decodable { let jobs: [J]; struct J: Decodable {
-        let id: String?; let title: String; let jobUrl: String?; let location: String?; let descriptionPlain: String?
-        let publishedAt: String?; let updatedAt: String? } }
-    let r = try JSONDecoder().decode(Root.self, from: data)
-    return r.jobs.map { RawJob(jobid: $0.id ?? $0.title, title: $0.title, url: $0.jobUrl ?? "",
+    let feed = try JSONDecoder().decode(AshbyFeed.self, from: data)
+    return feed.jobs.map { RawJob(jobid: $0.id ?? $0.title, title: $0.title, url: $0.jobUrl ?? "",
         location: $0.location ?? "", text: $0.descriptionPlain ?? "", company: company, ats: .ashby,
         postedAt: parseISODate($0.publishedAt ?? $0.updatedAt)) }
 }
@@ -88,8 +97,10 @@ extension PollClient: DependencyKey {
                 }
                 var jobs: [RawJob] = []; var errs: [FeedError] = []
                 for await (res, name) in group {
-                    switch res { case .success(let j): jobs += j
-                                 case .failure(let e): errs.append(FeedError(company: name, message: "\(e)")) }
+                    switch res {
+                    case .success(let list): jobs += list
+                    case .failure(let error): errs.append(FeedError(company: name, message: "\(error)"))
+                    }
                 }
                 return (jobs, errs)
             }

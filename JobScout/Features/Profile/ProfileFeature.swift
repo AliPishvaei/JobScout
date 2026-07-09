@@ -14,7 +14,8 @@ struct ProfileFeature {
     enum Action { case cvPicked(URL), addSkill(name: String, aliases: [String], have: Bool)
                   case removeSkill(name: String, have: Bool), setMatchThreshold(Int), setCloseThreshold(Int)
                   case toggleAdd(String), toggleRemove(String), applyCVReview, cancelCVReview, clearAllSkills
-                  case setProvider(AIProvider), setAPIKey(String), checkKey, aiSkillsResponse([String]), aiFailed(String) }
+                  case setProvider(AIProvider), setAPIKey(String), checkKey, aiSkillsResponse([String]), aiFailed(String)
+                  case setApplicantField(FormField, String), rescanContact, contactResponse(ApplicantProfile) }
     @Dependency(\.cvStore) var cvStore
     @Dependency(\.cvAnalyzer) var cvAnalyzer
     @Dependency(\.aiClient) var aiClient
@@ -114,7 +115,70 @@ struct ProfileFeature {
                 state.$config.withLock { _ = have ? $0.profile.haveSkills.removeValue(forKey: name) : $0.profile.missingSkills.removeValue(forKey: name) }; return .none
             case let .setMatchThreshold(v): state.$config.withLock { $0.profile.matchThreshold = v }; return .none
             case let .setCloseThreshold(v): state.$config.withLock { $0.profile.closeThreshold = v }; return .none
+            case let .setApplicantField(field, newValue):
+                state.$config.withLock {
+                    var p = $0.applicant ?? ApplicantProfile()
+                    switch field {
+                    case .firstName: p.firstName = newValue
+                    case .lastName: p.lastName = newValue
+                    case .preferredName: p.preferredName = newValue
+                    case .email: p.email = newValue
+                    case .phone: p.phone = newValue
+                    case .linkedIn: p.linkedIn = newValue
+                    case .website: p.website = newValue
+                    }
+                    $0.applicant = p
+                }
+                return .none
+            case .rescanContact:
+                guard let url = cvStore.currentURL() else {
+                    state.aiStatus = "No CV saved — import a CV first."
+                    return .none
+                }
+                let text = extractCVText(url)
+                let regexContact = extractContactRegex(from: text)
+                let provider = state.config.aiProvider ?? .none
+                guard provider != .none, let key = keychain.get(provider.rawValue), !key.isEmpty else {
+                    return .send(.contactResponse(regexContact))
+                }
+                state.aiRunning = true
+                state.aiStatus = "Reading contact info with \(provider.rawValue)…"
+                return .run { send in
+                    do {
+                        let ai = try await aiClient.extractContact(text, provider, key)
+                        await send(.contactResponse(merge(ai, over: regexContact)))
+                    } catch {
+                        await send(.contactResponse(regexContact))
+                    }
+                }
+            case let .contactResponse(incoming):
+                state.aiRunning = false
+                state.$config.withLock {
+                    var p = $0.applicant ?? ApplicantProfile()
+                    if !incoming.firstName.isEmpty { p.firstName = incoming.firstName }
+                    if !incoming.lastName.isEmpty { p.lastName = incoming.lastName }
+                    if !incoming.preferredName.isEmpty { p.preferredName = incoming.preferredName }
+                    if !incoming.email.isEmpty { p.email = incoming.email }
+                    if !incoming.phone.isEmpty { p.phone = incoming.phone }
+                    if !incoming.linkedIn.isEmpty { p.linkedIn = incoming.linkedIn }
+                    if !incoming.website.isEmpty { p.website = incoming.website }
+                    $0.applicant = p
+                }
+                state.aiStatus = "Contact info updated."
+                return .none
             }
         }
     }
+}
+
+private func merge(_ ai: ApplicantProfile, over base: ApplicantProfile) -> ApplicantProfile {
+    var r = base
+    if !ai.firstName.isEmpty { r.firstName = ai.firstName }
+    if !ai.lastName.isEmpty { r.lastName = ai.lastName }
+    if !ai.preferredName.isEmpty { r.preferredName = ai.preferredName }
+    if !ai.email.isEmpty { r.email = ai.email }
+    if !ai.phone.isEmpty { r.phone = ai.phone }
+    if !ai.linkedIn.isEmpty { r.linkedIn = ai.linkedIn }
+    if !ai.website.isEmpty { r.website = ai.website }
+    return r
 }

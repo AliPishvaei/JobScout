@@ -91,6 +91,39 @@ struct ProfileView: View {
                 }
             }
 
+            Section("Contact (for application auto-fill)") {
+                let a = store.config.applicant ?? ApplicantProfile()
+                LabeledContent("First name") {
+                    TextField("", text: Binding(get: { a.firstName },
+                                                set: { store.send(.setApplicantField(.firstName, $0)) }))
+                }
+                LabeledContent("Last name") {
+                    TextField("", text: Binding(get: { a.lastName },
+                                                set: { store.send(.setApplicantField(.lastName, $0)) }))
+                }
+                LabeledContent("Preferred name") {
+                    TextField("", text: Binding(get: { a.preferredName },
+                                                set: { store.send(.setApplicantField(.preferredName, $0)) }))
+                }
+                LabeledContent("Email") {
+                    TextField("", text: Binding(get: { a.email },
+                                                set: { store.send(.setApplicantField(.email, $0)) }))
+                }
+                LabeledContent("Phone") {
+                    TextField("", text: Binding(get: { a.phone },
+                                                set: { store.send(.setApplicantField(.phone, $0)) }))
+                }
+                LabeledContent("LinkedIn") {
+                    TextField("", text: Binding(get: { a.linkedIn },
+                                                set: { store.send(.setApplicantField(.linkedIn, $0)) }))
+                }
+                LabeledContent("Website") {
+                    TextField("", text: Binding(get: { a.website },
+                                                set: { store.send(.setApplicantField(.website, $0)) }))
+                }
+                Button("Re-scan CV for contact info") { store.send(.rescanContact) }
+            }
+
             Section("Thresholds") {
                 Stepper(
                     "Match threshold: \(store.config.profile.matchThreshold)%",

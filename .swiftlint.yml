@@ -1,0 +1,23 @@
+included:
+  - JobScout
+  - JobScoutTests
+
+excluded:
+  - JobScout/Assets.xcassets
+  - JobScout/PreviewSamples.swift
+
+disabled_rules:
+  - identifier_name        # short locals (r, j, c, m) are idiomatic in the reducers
+  - line_length            # dense TCA reducers
+  - trailing_comma
+  - todo
+  - cyclomatic_complexity  # single big switch per reducer
+  - function_body_length
+  - type_body_length
+  - file_length
+
+opt_in_rules:
+  - empty_count
+  - closure_spacing
+
+reporter: "xcode"

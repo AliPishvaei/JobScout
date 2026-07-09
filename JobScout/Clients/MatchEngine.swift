@@ -1,9 +1,10 @@
 import Foundation
 import ComposableArchitecture
 
-private func rx(_ p: String) -> NSRegularExpression { try! NSRegularExpression(pattern: p, options: [.caseInsensitive]) }
-private func hits(_ re: NSRegularExpression, _ s: String) -> Bool {
-    re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
+private func rx(_ p: String) -> NSRegularExpression? { try? NSRegularExpression(pattern: p, options: [.caseInsensitive]) }
+private func hits(_ re: NSRegularExpression?, _ s: String) -> Bool {
+    guard let re else { return false }
+    return re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
 }
 
 private let titleIOS  = rx(#"\b(ios|iphone|ipados|swiftui)\b"#)
@@ -43,8 +44,8 @@ func matchScore(_ job: RawJob, _ profile: Profile) -> Match? {
 func locationFlags(_ location: String) -> [String] {
     let l = location.lowercased(); var tags: [String] = []
     if l.contains("remote") { tags.append("remote") }
-    if ["canada","toronto","vancouver","ontario","alberta"].contains(where: l.contains) { tags.append("canada") }
-    if ["united states","usa"," us ",", ca",", ny",", tx",", wa"].contains(where: l.contains) { tags.append("us") }
+    if ["canada", "toronto", "vancouver", "ontario", "alberta"].contains(where: l.contains) { tags.append("canada") }
+    if ["united states", "usa", " us ", ", ca", ", ny", ", tx", ", wa"].contains(where: l.contains) { tags.append("us") }
     return tags
 }
 

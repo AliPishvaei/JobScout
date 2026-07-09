@@ -9,8 +9,14 @@ private func appSupportURL(_ file: String) -> URL {
 }
 
 func loadDefaultConfig() -> Config {
-    let url = Bundle.main.url(forResource: "default-config", withExtension: "json")!
-    return try! JSONDecoder().decode(Config.self, from: Data(contentsOf: url))
+    let fallback = Config(
+        watchlist: [],
+        profile: Profile(haveSkills: [:], missingSkills: [:], matchThreshold: 85, closeThreshold: 72),
+        cv: nil)
+    guard let url = Bundle.main.url(forResource: "default-config", withExtension: "json"),
+          let data = try? Data(contentsOf: url),
+          let config = try? JSONDecoder().decode(Config.self, from: data) else { return fallback }
+    return config
 }
 
 extension SharedReaderKey where Self == FileStorageKey<[Job]>.Default {

@@ -9,8 +9,7 @@ func mergeJobs(existing: [Job], incoming: [Job], now: Date, matchThreshold: Int 
             e.score = job.score; e.matched = job.matched; e.missing = job.missing; e.lastSeen = now
             if e.postedAt == nil { e.postedAt = job.postedAt }
             byID[job.id] = e
-        }
-        else { job.firstSeen = now; job.lastSeen = now; job.status = .new; byID[job.id] = job
+        } else { job.firstSeen = now; job.lastSeen = now; job.status = .new; byID[job.id] = job
                if job.score >= matchThreshold { newMatches.append(job) } }
     }
     return (Array(byID.values), newMatches)
@@ -22,7 +21,7 @@ struct AppFeature {
     struct State: Equatable {
         @Shared(.jobs) var jobs: [Job] = []
         @Shared(.appConfig) var config: Config = loadDefaultConfig()
-        @Shared(.lastPolled) var lastPolled: Date? = nil
+        @Shared(.lastPolled) var lastPolled: Date?
         var isPolling = false
         var lastFeedErrors: [FeedError] = []
         var launchAtLogin = false

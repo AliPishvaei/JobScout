@@ -25,7 +25,7 @@ struct Config: Codable, Equatable {
 
 struct RawJob: Equatable {
     var jobid, title, url, location, text, company: String; var ats: ATS
-    var postedAt: Date? = nil
+    var postedAt: Date?
 }
 
 struct Match: Equatable { var score: Int; var matched: [String]; var missing: [String] }
@@ -37,7 +37,7 @@ struct Job: Codable, Equatable, Identifiable {
     var score: Int
     var matched, missing: [String]
     var firstSeen, lastSeen: Date
-    var postedAt: Date? = nil
+    var postedAt: Date?
     var status: Status
     var appliedDate: Date?
     var notes: String

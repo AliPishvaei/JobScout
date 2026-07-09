@@ -7,7 +7,7 @@ struct JobsListFeature {
     @ObservableState
     struct State: Equatable {
         @Shared(.jobs) var jobs: [Job] = []
-        @Shared(.lastPolled) var lastPolled: Date? = nil
+        @Shared(.lastPolled) var lastPolled: Date?
         var filter: Filter = .new
         var sort: Sort = .score
         enum Filter: Equatable { case new, applied, skipped, all }

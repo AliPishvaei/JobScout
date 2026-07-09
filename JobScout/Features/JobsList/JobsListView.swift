@@ -86,7 +86,7 @@ struct JobsListView: View {
 #Preview("Jobs") {
     @Shared(.jobs) var jobs: [Job] = []
     $jobs.withLock { $0 = Job.previewSamples }
-    @Shared(.lastPolled) var lastPolled: Date? = nil
+    @Shared(.lastPolled) var lastPolled: Date?
     $lastPolled.withLock { $0 = Date() }
     var state = JobsListFeature.State()
     state.filter = .all

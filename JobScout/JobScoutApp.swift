@@ -12,7 +12,7 @@ struct JobScoutApp: App {
         MenuBarExtra {
             MenuBarView(store: Self.store)
         } label: {
-            Image("MenuBarIcon").renderingMode(.original)
+            Image("MenuBarIcon").renderingMode(.template)
         }.menuBarExtraStyle(.window)
 
         Window("JobScout", id: "main") {

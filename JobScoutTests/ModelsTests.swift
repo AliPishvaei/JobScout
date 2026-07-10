@@ -14,4 +14,18 @@ final class ModelsTests: XCTestCase {
         let data = try JSONEncoder().encode(j)
         XCTAssertEqual(try JSONDecoder().decode(Job.self, from: data), j)
     }
+
+    func test_config_decodes_without_applicant_field() throws {
+        let legacy = """
+        {"watchlist":[],"profile":{"haveSkills":{},"missingSkills":{},"matchThreshold":85,"closeThreshold":72}}
+        """.data(using: .utf8)!
+        let config = try JSONDecoder().decode(Config.self, from: legacy)
+        XCTAssertNil(config.applicant)
+    }
+
+    func test_applicantProfile_defaults_are_empty() {
+        let p = ApplicantProfile()
+        XCTAssertEqual(p.firstName, "")
+        XCTAssertEqual(p.email, "")
+    }
 }

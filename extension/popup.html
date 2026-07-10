@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1c1c1e;
+    --muted: #6b6b70;
+    --border: #e5e5ea;
+    --accent: #5b6cff;
+    --accent-press: #4a5ae0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e20;
+      --fg: #f2f2f7;
+      --muted: #9a9aa0;
+      --border: #38383c;
+      --accent: #6d7cff;
+      --accent-press: #5a68e6;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font: 13px -apple-system, system-ui, sans-serif;
+    width: 268px; margin: 0; padding: 16px;
+    background: var(--bg); color: var(--fg);
+  }
+  .header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .header img { width: 28px; height: 28px; border-radius: 7px; }
+  .header .title { font-size: 14px; font-weight: 600; }
+  button#fill {
+    width: 100%; padding: 10px 12px; font-size: 13px; font-weight: 600;
+    color: #fff; background: var(--accent); border: none; border-radius: 9px;
+    cursor: pointer; transition: background 0.12s ease;
+  }
+  button#fill:hover { background: var(--accent-press); }
+  button#fill:active { transform: translateY(0.5px); }
+  #status {
+    margin-top: 10px; min-height: 16px; font-size: 12px; color: var(--muted);
+    line-height: 1.35;
+  }
+  .footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  a#options { color: var(--accent); text-decoration: none; font-size: 12px; }
+  a#options:hover { text-decoration: underline; }
+</style></head>
+<body>
+  <div class="header">
+    <img src="images/icon-48.png" alt="">
+    <span class="title">JobScout Autofill</span>
+  </div>
+  <button id="fill">Fill this application</button>
+  <div id="status"></div>
+  <div class="footer"><a href="#" id="options">Edit profile…</a></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

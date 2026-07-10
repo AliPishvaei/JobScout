@@ -18,9 +18,20 @@ struct Profile: Codable, Equatable {
     var closeThreshold: Int
 }
 
+struct ApplicantProfile: Codable, Equatable {
+    var firstName = ""
+    var lastName = ""
+    var preferredName = ""
+    var email = ""
+    var phone = ""
+    var linkedIn = ""
+    var website = ""
+}
+
 struct Config: Codable, Equatable {
     var watchlist: [Company]; var profile: Profile; var cv: StoredCV?
     var aiProvider: AIProvider?
+    var applicant: ApplicantProfile?
 }
 
 struct RawJob: Equatable {

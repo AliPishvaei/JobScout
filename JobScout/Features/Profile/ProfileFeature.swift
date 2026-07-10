@@ -15,11 +15,13 @@ struct ProfileFeature {
                   case removeSkill(name: String, have: Bool), setMatchThreshold(Int), setCloseThreshold(Int)
                   case toggleAdd(String), toggleRemove(String), applyCVReview, cancelCVReview, clearAllSkills
                   case setProvider(AIProvider), setAPIKey(String), checkKey, aiSkillsResponse([String]), aiFailed(String)
-                  case setApplicantField(FormField, String), rescanContact, contactResponse(ApplicantProfile) }
+                  case setApplicantField(FormField, String), rescanContact, contactResponse(ApplicantProfile)
+                  case exportForExtension }
     @Dependency(\.cvStore) var cvStore
     @Dependency(\.cvAnalyzer) var cvAnalyzer
     @Dependency(\.aiClient) var aiClient
     @Dependency(\.keychainClient) var keychain
+    @Dependency(\.pasteboard) var pasteboard
     var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
@@ -151,6 +153,10 @@ struct ProfileFeature {
                         await send(.contactResponse(regexContact))
                     }
                 }
+            case .exportForExtension:
+                pasteboard.copy(applicantProfileJSON(state.config.applicant ?? ApplicantProfile()))
+                state.aiStatus = "Profile JSON copied — paste it into the browser extension's Options."
+                return .none
             case let .contactResponse(incoming):
                 state.aiRunning = false
                 state.$config.withLock {
@@ -169,6 +175,13 @@ struct ProfileFeature {
             }
         }
     }
+}
+
+func applicantProfileJSON(_ profile: ApplicantProfile) -> String {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+    guard let data = try? encoder.encode(profile), let string = String(data: data, encoding: .utf8) else { return "{}" }
+    return string
 }
 
 private func merge(_ ai: ApplicantProfile, over base: ApplicantProfile) -> ApplicantProfile {

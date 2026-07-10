@@ -122,6 +122,7 @@ struct ProfileView: View {
                                                 set: { store.send(.setApplicantField(.website, $0)) }))
                 }
                 Button("Re-scan CV for contact info") { store.send(.rescanContact) }
+                Button("Export for extension") { store.send(.exportForExtension) }
             }
 
             Section("Thresholds") {

@@ -3,7 +3,7 @@
   "name": "JobScout Autofill",
   "version": "1.0",
   "description": "Fills Greenhouse job application forms from your JobScout profile.",
-  "permissions": ["storage", "activeTab", "scripting"],
+  "permissions": ["storage", "activeTab"],
   "host_permissions": ["*://*.greenhouse.io/*"],
   "action": { "default_popup": "popup.html", "default_title": "JobScout Autofill" },
   "content_scripts": [

@@ -8,5 +8,6 @@
   "action": { "default_popup": "popup.html", "default_title": "JobScout Autofill" },
   "content_scripts": [
     { "matches": ["*://*.greenhouse.io/*"], "js": ["content.js"] }
-  ]
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true }
 }
